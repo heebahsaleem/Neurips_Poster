@@ -1,0 +1,404 @@
+% =====================================================================
+%  Beyond a Single Geomodel — conference poster, 61 cm (W) x 85 cm (H)
+%  NeurIPS 2026 Workshop: Sim2Science
+%
+%  Compile with pdfLaTeX (twice is not needed):   pdflatex poster.tex
+%  Works on Overleaf as-is. Figures live in ./figures/.
+%
+%  All plotted numbers come from Table 4 of the paper (per-seed results);
+%  means and standard deviations (sample s.d., n-1) match Table 2.
+% =====================================================================
+\documentclass{article}
+
+% ---------- Page: 61 x 85 cm portrait --------------------------------
+\usepackage[paperwidth=61cm,paperheight=85cm,
+            left=2.3cm,right=2.3cm,top=0cm,bottom=1.2cm,
+            nohead,nofoot]{geometry}
+
+% ---------- Fonts: Helvetica for text and maths ----------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=1.0]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[eulergreek]{sansmath}
+\sansmath
+
+% ---------- Graphics -------------------------------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{array}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---------- Colours --------------------------------------------------
+\definecolor{ink}{HTML}{16232A}     % header / dark text
+\definecolor{bg}{HTML}{F4EFE4}      % page background
+\definecolor{card}{HTML}{FBF8F1}    % card fill
+\definecolor{cardline}{HTML}{E2D9C6}
+\definecolor{muted}{HTML}{5B6A70}
+\definecolor{body2}{HTML}{3E4D53}
+\definecolor{accent}{HTML}{9A5214}  % section kickers
+\definecolor{gold}{HTML}{E8B37A}
+\definecolor{pale}{HTML}{C9D1CF}
+\definecolor{nominal}{HTML}{B8323A}
+\definecolor{grid}{HTML}{D9D2C3}
+\definecolor{statbox}{HTML}{EFE7D6}
+\definecolor{slate}{HTML}{2F4A55}
+\definecolor{sand}{HTML}{EADFC8}
+\definecolor{testfill}{HTML}{F3DADB}
+\definecolor{testtext}{HTML}{8E2329}
+% Model colours (Okabe-Ito based, colour-blind safe)
+\definecolor{mOne}{HTML}{0072B2}
+\definecolor{mTwo}{HTML}{C2410C}
+\definecolor{mThree}{HTML}{007A5A}
+
+\pagecolor{bg}
+
+% ---------- Type scale (1 pt ~ 1 px of the 1708 x 2380 design) -------
+\newcommand{\fsTitle}{\fontsize{52}{57}\selectfont}
+\newcommand{\fsKey}{\fontsize{25}{31}\selectfont}
+\newcommand{\fsAuthors}{\fontsize{25}{30}\selectfont}
+\newcommand{\fsHead}{\fontsize{28}{33}\selectfont}
+\newcommand{\fsBody}{\fontsize{18.5}{23.5}\selectfont}
+\newcommand{\fsSmall}{\fontsize{16}{20}\selectfont}
+\newcommand{\fsTiny}{\fontsize{14.5}{18}\selectfont}
+\newcommand{\fsKicker}{\fontsize{16}{20}\selectfont}
+
+% Section label, e.g. "01 · MOTIVATION"
+\newcommand{\kicker}[2][accent]{%
+  {\fsKicker\bfseries\color{#1}\MakeUppercase{#2}}\par\vspace{0.35cm}}
+\newcommand{\cardtitle}[1]{{\fsHead\bfseries\color{ink}#1}\par\vspace{0.45cm}}
+
+% Card styles
+\newtcolorbox{card}[1][]{enhanced, colback=card, colframe=cardline,
+  boxrule=0.6pt, arc=5mm, left=1.05cm, right=1.05cm, top=0.9cm, bottom=0.9cm,
+  fontupper=\fsBody\color{ink}, before skip=0pt, after skip=0pt, #1}
+\newtcolorbox{darkcard}[1][]{enhanced, colback=ink, frame hidden,
+  arc=5mm, left=1.05cm, right=1.05cm, top=0.9cm, bottom=0.9cm,
+  fontupper=\fsBody\color{card}, before skip=0pt, after skip=0pt, #1}
+
+\newcommand{\gap}{\vspace{1cm}}           % vertical gap between card rows
+\newlength{\colgap}\setlength{\colgap}{1cm}% horizontal gap between cards
+\newlength{\halfw}\setlength{\halfw}{\dimexpr(\textwidth-\colgap)/2\relax}
+
+% =====================================================================
+%  Strip plot: 8 runs per model as dots + mean ± 1 s.d. bar, paper style
+% =====================================================================
+% \errbar{x}{mean}{lower}{upper}  (lower already clipped at 0)
+\newcommand{\errbar}[4]{%
+  \draw[ink, line width=1.6pt] (axis cs:#1,#3) -- (axis cs:#1,#4);
+  \draw[ink, line width=1.6pt] (axis cs:#1-0.09,#3) -- (axis cs:#1+0.09,#3);
+  \draw[ink, line width=1.6pt] (axis cs:#1-0.09,#4) -- (axis cs:#1+0.09,#4);
+  \draw[ink, line width=2.6pt] (axis cs:#1-0.17,#2) -- (axis cs:#1+0.17,#2);
+}
+\pgfplotsset{
+  strip/.style={
+    width=\linewidth, height=9.6cm, scale only axis=false,
+    xmin=0.45, xmax=3.55, ymin=0,
+    xtick={1,2,3}, xticklabels={},
+    axis line style={draw=none}, tick style={draw=none},
+    ymajorgrids, xmajorgrids=false, grid style={draw=grid, line width=0.6pt},
+    yticklabel style={font=\fsTiny\color{muted}},
+    clip=false,
+  },
+  dots/.style={only marks, mark=*, mark size=5.2pt,
+    mark options={draw=card, line width=0.8pt, fill opacity=0.82, draw opacity=1}},
+}
+% x-axis model labels under each plot
+\newcommand{\modellabels}{%
+  \node[font=\fsSmall\bfseries, text=mOne]   at (axis cs:1,0) [below=7pt] {M1};
+  \node[font=\fsSmall\bfseries, text=mTwo]   at (axis cs:2,0) [below=7pt] {M2};
+  \node[font=\fsSmall\bfseries, text=mThree] at (axis cs:3,0) [below=7pt] {M3};
+}
+% Summary lines under each plot: mean ± s.d.
+\newcommand{\summary}[3]{%
+  {\fsSmall
+  \begin{tabular}{@{\hspace{0.3cm}}>{\bfseries}l@{\hspace{0.4cm}}l@{}}
+    \textcolor{mOne}{M1} & #1\\
+    \textcolor{mTwo}{M2} & #2\\
+    \textcolor{mThree}{M3} & \textbf{#3}\\
+  \end{tabular}}}
+
+% =====================================================================
+\begin{document}
+% =====================================================================
+
+% ------------------------------- HEADER -------------------------------
+\begin{tcolorbox}[enhanced, sharp corners, colback=ink, frame hidden,
+  grow to left by=2.3cm, grow to right by=2.3cm,
+  left=2.3cm, right=2.3cm, top=1.0cm, bottom=1.0cm,
+  before skip=0pt, after skip=0pt, fontupper=\color{card}]
+\begin{minipage}[c]{5cm}
+  \includegraphics[width=3.9cm]{UiB_NegativMidtstilt_ENG.png}\par\vspace{0.7cm}
+  \includegraphics[width=5cm]{norce_logo.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{\dimexpr\linewidth-5cm-7.6cm-1cm\relax}
+  \centering
+  {\fsKicker\bfseries\color{gold}NEURIPS 2026 WORKSHOP \textperiodcentered{} SIM2SCIENCE: ML WITH IMPERFECT SCIENTIFIC MODELS}\par\vspace{0.7cm}
+  {\fsTitle\bfseries Beyond a Single Geomodel: Evaluating Training Diversity in Conditional Diffusion Models for Geological Inpainting}\par\vspace{0.7cm}
+  {\fsAuthors\bfseries Heebah Saleem$^{1}$ \textperiodcentered{} Nello Blaser$^{1}$ \textperiodcentered{} Sergey Alyaev$^{2}$ \textperiodcentered{} Kristian Fossum$^{2}$ \textperiodcentered{} Ahmed Elsheikh$^{3}$}\par\vspace{0.25cm}
+  {\fsSmall\color{pale}$^{1}$University of Bergen\quad $^{2}$NORCE Norwegian Research Centre\quad $^{3}$Heriot-Watt University\quad\textperiodcentered\quad heebah.saleem@uib.no}
+\end{minipage}\hfill
+\begin{minipage}[c]{7.6cm}
+  \raggedleft\includegraphics[width=7.6cm]{NeurIPS_Logo_White_Text.png}
+\end{minipage}
+
+\vspace{0.9cm}
+{\color{pale!35!ink}\rule{\linewidth}{1.2pt}}\par\vspace{0.8cm}
+
+\begin{minipage}[c]{\dimexpr\linewidth-12.6cm\relax}
+  {\fsKey\bfseries Training on four geological realizations achieves the lowest mean variogram error,
+  \textcolor{gold}{but the improvement is comparable to run-to-run variability.}}
+\end{minipage}\hfill
+\begin{minipage}[c]{12cm}
+  \raggedleft
+  \tcbox[on line, colback=pale!25!ink, frame hidden, arc=3mm, left=0.55cm, right=0.55cm, top=0.4cm, bottom=0.4cm]{%
+    \begin{tabular}{@{}l@{}}{\fontsize{32}{36}\selectfont\bfseries\color{card}3 $\times$ 8}\\[2pt]{\fsTiny\color{pale}configs $\times$ seeds}\end{tabular}}\hspace{0.45cm}%
+  \tcbox[on line, colback=pale!25!ink, frame hidden, arc=3mm, left=0.55cm, right=0.55cm, top=0.4cm, bottom=0.4cm]{%
+    \begin{tabular}{@{}l@{}}{\fontsize{32}{36}\selectfont\bfseries\color{card}p $\geq$ 0.22}\\[2pt]{\fsTiny\color{pale}Friedman, all metrics}\end{tabular}}
+\end{minipage}
+\end{tcolorbox}
+
+\vspace{1.1cm}
+
+% ------------------------- ROW A: 01 + 02 -----------------------------
+\begin{minipage}[t]{\halfw}
+\begin{card}[height=14.2cm]
+  \kicker{01 \textperiodcentered{} Motivation}
+  \cardtitle{How many simulator runs does a generative surrogate need?}
+  Geosteering decisions are made in real time, while the geology ahead of the bit is only partly
+  known. A diffusion model inpaints that region from the geology already observed; repeated
+  sampling gives an ensemble that expresses spatial uncertainty.\par\vspace{0.6cm}
+
+  % Observed / generated strip: 120 of 256 px observed (~47 %)
+  \begin{tikzpicture}
+    \def\W{\linewidth}
+    \fill[slate] (0,0) rectangle (0.47\W,2cm);
+    \fill[sand] (0.47\W,0) rectangle (\W,2cm);
+    \draw[cardline!70!black, line width=0.6pt] (0,0) rectangle (\W,2cm);
+    \draw[nominal, line width=2.5pt] (0.47\W,0) -- (0.47\W,2cm);
+    \node[text=card, font=\fsSmall\bfseries] at (0.235\W,1cm) {observed $x_k$ (behind the bit)};
+    \node[text=ink, font=\fsSmall\bfseries] at (0.735\W,1cm) {generated $x_u \sim p(x_u \mid x_k)$ via RePaint};
+    \node[text=muted, font=\fsTiny, anchor=north west] at (0,-0.15cm) {first 120 of 256 px observed};
+    \node[text=muted, font=\fsTiny, anchor=north east] at (\W,-0.15cm) {100 conditional realizations};
+  \end{tikzpicture}\par\vspace{0.7cm}
+
+  Prior work trained on patches from \textbf{one} geomodel, and each extra realization costs a
+  simulator run. \textbf{Do more independent realizations improve generalization to unseen geology?}
+\end{card}
+\end{minipage}\hfill
+\begin{minipage}[t]{\halfw}
+\begin{card}[height=14.2cm]
+  \kicker{02 \textperiodcentered{} Experimental design}
+  \cardtitle{Nested training sets, one held-out geomodel}
+  Five synthetic fluvial geomodels from one stochastic process, differing only in seed.
+  U-Net, DDPM ($T = 1000$), Adam, 100 epochs and RePaint ($r = 5$, $j = 20$) are fixed.\par\vspace{0.6cm}
+
+  % Training-set matrix
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \def\cw{3.55}\def\cg{0.28}\def\ch{1.12}\def\xo{2.6}
+    \foreach \c [count=\i from 0] in {G1,G3,G4,G5}
+      \node[font=\fsSmall\bfseries] at (\xo+\i*\cw+\i*\cg+\cw/2, 0.75) {\c};
+    \node[font=\fsSmall\bfseries, text=nominal] at (\xo+4*\cw+4*\cg+\cw/2, 0.75) {G2t};
+    \node[font=\fsTiny, text=muted, anchor=east] at (\xo+5*\cw+4*\cg+3.3, 0.75) {patches};
+    \foreach \m/\col/\used/\np [count=\r from 0] in {M1/mOne/1/2\,200, M2/mTwo/2/4\,400, M3/mThree/4/8\,800}{
+      \pgfmathsetmacro{\y}{-\r*1.38}
+      \node[font=\fsBody\bfseries, text=\col, anchor=west] at (0,\y-\ch/2) {\m};
+      \foreach \i in {0,...,3}{
+        \pgfmathsetmacro{\x}{\xo+\i*\cw+\i*\cg}
+        \ifnum\i<\used
+          \fill[\col, rounded corners=4pt] (\x,\y) rectangle ++(\cw,-\ch);
+        \else
+          \draw[cardline!60!black, dashed, line width=1pt, rounded corners=4pt] (\x,\y) rectangle ++(\cw,-\ch);
+        \fi
+      }
+      \pgfmathsetmacro{\tx}{\xo+4*\cw+4*\cg}
+      \fill[testfill, rounded corners=4pt] (\tx,\y) rectangle ++(\cw,-\ch);
+      \node[font=\fsTiny\bfseries, text=testtext] at (\tx+\cw/2,\y-\ch/2) {test};
+      \node[font=\fsBody, anchor=east] at (\xo+5*\cw+4*\cg+3.3,\y-\ch/2) {\np};
+    }
+  \end{tikzpicture}\par\vspace{0.7cm}
+
+  {\color{body2}\textbf{\color{ink}Each config retrained with 8 seeds} (24 models). Metrics on G2t:
+  \textbf{\color{ink}variogram MAE} (rows 10, 32, 54; lags $\leq$ 800 m) and
+  \textbf{\color{ink}percentile coverage} of P40--P60, P25--P75, P10--P90 (nominal 20 / 50 / 80\,\%).}
+\end{card}
+\end{minipage}
+
+\gap
+
+% ------------------------- ROW B: 03 RESULTS -------------------------
+\begin{card}
+  \begin{minipage}[b]{0.62\linewidth}
+    \kicker{03 \textperiodcentered{} Results across 8 independent training runs}
+    {\fsHead\bfseries M3 is best on average, but the gap is comparable to run-to-run variability}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.36\linewidth}\raggedleft\fsSmall\color{body2}
+    \tikz[baseline=-0.6ex]\fill[muted] (0,0) circle (5pt);~one run\hspace{0.8cm}
+    \tikz[baseline=-0.6ex]\draw[ink, line width=2.6pt] (0,0) -- (0.7cm,0);~mean $\pm$ 1 s.d.\hspace{0.8cm}
+    \tikz[baseline=-0.6ex]\draw[nominal, line width=1.6pt, dash pattern=on 5pt off 4pt] (0,0) -- (0.8cm,0);~nominal
+  \end{minipage}\par\vspace{0.8cm}
+
+  % --- Variogram MAE (x 10^-3) ---
+  \begin{minipage}[t]{0.235\linewidth}
+    {\fontsize{21}{25}\selectfont\bfseries Variogram MAE}\par
+    {\fsTiny\color{muted}lower is better \textperiodcentered{} $\times10^{-3}$}\par\vspace{0.15cm}
+    \begin{tikzpicture}\begin{axis}[strip, ymax=7, ytick={0,2,4,6}]
+      \addplot[dots, mOne]   coordinates {(1,1.534)(1,5.847)(1,4.146)(1,1.031)(1,2.328)(1,2.569)(1,2.706)(1,6.562)};
+      \addplot[dots, mTwo]   coordinates {(2,3.303)(2,6.514)(2,2.567)(2,1.796)(2,0.764)(2,1.360)(2,6.461)(2,3.424)};
+      \addplot[dots, mThree] coordinates {(3,2.367)(3,1.496)(3,5.160)(3,1.084)(3,3.867)(3,1.495)(3,0.244)(3,1.029)};
+      \errbar{1}{3.340}{1.343}{5.337}
+      \errbar{2}{3.274}{1.092}{5.456}
+      \errbar{3}{2.093}{0.449}{3.737}
+      \modellabels
+    \end{axis}\end{tikzpicture}\par\vspace{0.3cm}
+    \summary{3.34 $\pm$ 2.00}{3.27 $\pm$ 2.18}{2.09 $\pm$ 1.64}
+  \end{minipage}\hfill
+  % --- P40–P60 coverage ---
+  \begin{minipage}[t]{0.235\linewidth}
+    {\fontsize{21}{25}\selectfont\bfseries P40--P60 coverage}\par
+    {\fsTiny\color{muted}nominal 20\,\%}\par\vspace{0.15cm}
+    \begin{tikzpicture}\begin{axis}[strip, ymax=100, ytick={0,20,...,100}]
+      \draw[draw=nominal, line width=1.8pt, dash pattern=on 7pt off 5pt] (axis cs:0.45,20) -- (axis cs:3.55,20);
+      \addplot[dots, mOne]   coordinates {(1,20.67)(1,23.62)(1,23.02)(1,18.76)(1,2.91)(1,2.27)(1,12.88)(1,0.29)};
+      \addplot[dots, mTwo]   coordinates {(2,7.67)(2,3.62)(2,23.23)(2,1.38)(2,0.76)(2,28.39)(2,4.72)(2,7.89)};
+      \addplot[dots, mThree] coordinates {(3,4.04)(3,13.25)(3,34.63)(3,9.78)(3,8.02)(3,43.05)(3,6.73)(3,3.66)};
+      \errbar{1}{13.05}{3.17}{22.94}
+      \errbar{2}{9.71}{0}{20.06}   % mean - s.d. < 0: clipped at 0
+      \errbar{3}{15.40}{0.43}{30.36}
+      \modellabels
+    \end{axis}\end{tikzpicture}\par\vspace{0.3cm}
+    \summary{13.1 $\pm$ 9.9\,\%}{9.7 $\pm$ 10.4\,\%}{15.4 $\pm$ 15.0\,\%}
+  \end{minipage}\hfill
+  % --- P25–P75 coverage ---
+  \begin{minipage}[t]{0.235\linewidth}
+    {\fontsize{21}{25}\selectfont\bfseries P25--P75 coverage}\par
+    {\fsTiny\color{muted}nominal 50\,\%}\par\vspace{0.15cm}
+    \begin{tikzpicture}\begin{axis}[strip, ymax=100, ytick={0,20,...,100}]
+      \draw[draw=nominal, line width=1.8pt, dash pattern=on 7pt off 5pt] (axis cs:0.45,50) -- (axis cs:3.55,50);
+      \addplot[dots, mOne]   coordinates {(1,51.39)(1,59.32)(1,55.73)(1,58.69)(1,10.02)(1,6.94)(1,32.72)(1,1.80)};
+      \addplot[dots, mTwo]   coordinates {(2,19.35)(2,9.73)(2,58.10)(2,5.78)(2,4.80)(2,62.50)(2,12.58)(2,22.70)};
+      \addplot[dots, mThree] coordinates {(3,12.45)(3,44.55)(3,61.62)(3,27.44)(3,21.35)(3,78.60)(3,21.38)(3,50.91)};
+      \errbar{1}{34.58}{9.60}{59.56}
+      \errbar{2}{24.44}{1.45}{47.44}
+      \errbar{3}{39.79}{16.77}{62.80}
+      \modellabels
+    \end{axis}\end{tikzpicture}\par\vspace{0.3cm}
+    \summary{34.6 $\pm$ 25.0\,\%}{24.4 $\pm$ 23.0\,\%}{39.8 $\pm$ 23.0\,\%}
+  \end{minipage}\hfill
+  % --- P10–P90 coverage ---
+  \begin{minipage}[t]{0.235\linewidth}
+    {\fontsize{21}{25}\selectfont\bfseries P10--P90 coverage}\par
+    {\fsTiny\color{muted}nominal 80\,\%}\par\vspace{0.15cm}
+    \begin{tikzpicture}\begin{axis}[strip, ymax=100, ytick={0,20,...,100}]
+      \draw[draw=nominal, line width=1.8pt, dash pattern=on 7pt off 5pt] (axis cs:0.45,80) -- (axis cs:3.55,80);
+      \addplot[dots, mOne]   coordinates {(1,82.55)(1,93.35)(1,80.93)(1,88.75)(1,34.67)(1,22.38)(1,64.73)(1,9.10)};
+      \addplot[dots, mTwo]   coordinates {(2,38.27)(2,23.24)(2,80.14)(2,22.16)(2,20.52)(2,86.99)(2,27.41)(2,55.50)};
+      \addplot[dots, mThree] coordinates {(3,36.91)(3,86.19)(3,73.46)(3,64.26)(3,45.30)(3,91.69)(3,48.61)(3,79.74)};
+      \errbar{1}{59.56}{26.71}{92.41}
+      \errbar{2}{44.28}{17.41}{71.15}
+      \errbar{3}{65.77}{45.44}{86.10}
+      \modellabels
+    \end{axis}\end{tikzpicture}\par\vspace{0.3cm}
+    \summary{59.6 $\pm$ 32.8\,\%}{44.3 $\pm$ 26.9\,\%}{65.8 $\pm$ 20.3\,\%}
+  \end{minipage}
+\end{card}
+
+\gap
+
+% ------------------------- ROW C: 04 + 05 -----------------------------
+\newcommand{\seedchip}[3]{% seed, model label, colour
+  \begin{tikzpicture}
+    \node[font=\fsTiny, text=muted] at (0,0.95) {seed #1};
+    \node[fill=#3, rounded corners=4pt, minimum width=2.85cm, minimum height=1.55cm,
+          text=white, font=\fontsize{20}{24}\selectfont\bfseries] at (0,0) {#2};
+  \end{tikzpicture}}
+\newcommand{\pbox}[2]{%
+  \begin{tcolorbox}[enhanced, colback=statbox, frame hidden, arc=3mm, width=6.25cm,
+    left=0.4cm, right=0.3cm, top=0.3cm, bottom=0.3cm, nobeforeafter, box align=top]
+    {\fsTiny\color{body2}#1}\par\vspace{0.1cm}{\fontsize{27}{31}\selectfont\bfseries p = #2}
+  \end{tcolorbox}}
+
+\begin{minipage}[t]{\halfw}
+\begin{card}[height=8.6cm]
+  \kicker{04 \textperiodcentered{} Single runs mislead}
+  \cardtitle{Lowest variogram MAE, by training seed}
+  \seedchip{42}{M1}{mOne}\hfill\seedchip{123}{M3}{mThree}\hfill\seedchip{456}{M2}{mTwo}\hfill\seedchip{789}{M1}{mOne}\hfill%
+  \seedchip{321}{M2}{mTwo}\hfill\seedchip{654}{M2}{mTwo}\hfill\seedchip{987}{M3}{mThree}\hfill\seedchip{213}{M3}{mThree}\par\vspace{0.5cm}
+  Wins: \textbf{\color{mOne}M1 $\times$ 2} \textperiodcentered{} \textbf{\color{mTwo}M2 $\times$ 3} \textperiodcentered{}
+  \textbf{\color{mThree}M3 $\times$ 3}. With another seed, any configuration can look best; coverage is not
+  monotonic either (M2 below M1).
+\end{card}
+\end{minipage}\hfill
+\begin{minipage}[t]{\halfw}
+\begin{card}[height=8.6cm]
+  \kicker{05 \textperiodcentered{} Is the difference real?}
+  \cardtitle{Friedman test across M1, M2, M3}
+  \pbox{Variogram MAE}{0.883}\hfill\pbox{P40--P60 error}{0.223}\hfill\pbox{P25--P75 error}{0.417}\hfill\pbox{P10--P90 error}{0.687}\par\vspace{0.5cm}
+  No significant difference on any metric. \textbf{All three configurations are overconfident on average,}
+  with mean coverage below nominal levels at all three intervals.
+\end{card}
+\end{minipage}
+
+\gap
+
+% ------------------------- ROW D: 06 VARIANCE MAPS -------------------
+\begin{card}
+  {\kicker{06 \textperiodcentered{} Ensemble variance on held-out G2t, seed 42}}\vspace{-0.35cm}\par
+  \hfill{\fsSmall\color{muted}Red dashed line: conditioning boundary at 1200 m. Single-run illustration only.}\par\vspace{0.5cm}
+  \begin{minipage}[t]{0.31\linewidth}
+    \includegraphics[width=\linewidth]{M1.png}\par\vspace{0.15cm}
+    {\fontsize{19}{23}\selectfont\bfseries\color{mOne}M1 \textperiodcentered{} 1 geomodel}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}
+    \includegraphics[width=\linewidth]{M2.png}\par\vspace{0.15cm}
+    {\fontsize{19}{23}\selectfont\bfseries\color{mTwo}M2 \textperiodcentered{} 2 geomodels}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}
+    \includegraphics[width=\linewidth]{M3.png}\par\vspace{0.15cm}
+    {\fontsize{19}{23}\selectfont\bfseries\color{mThree}M3 \textperiodcentered{} 4 geomodels}
+  \end{minipage}
+\end{card}
+
+\gap
+
+% ------------------------- ROW E: 07 + 08 -----------------------------
+\begin{minipage}[t]{\halfw}
+\begin{card}[height=7.4cm]
+  \kicker{07 \textperiodcentered{} Limitations}
+  \begin{itemize}[leftmargin=0.8cm, itemsep=0.12cm, topsep=0pt, parsep=0pt]
+    \item All geomodels come from one stochastic process; real data untested.
+    \item One conditioning location and one held-out geomodel.
+    \item Diversity is confounded with set size (2\,200 $\rightarrow$ 8\,800 patches).
+    \item Eight runs detect only large effects; a moderate gain is not excluded.
+  \end{itemize}
+\end{card}
+\end{minipage}\hfill
+\begin{minipage}[t]{\halfw}
+\begin{darkcard}[height=7.4cm]
+  \kicker[gold]{08 \textperiodcentered{} Takeaways}
+  {\fontsize{20}{26}\selectfont
+  \begin{itemize}[leftmargin=0.8cm, itemsep=0.2cm, topsep=0pt, parsep=0pt]
+    \item Four realizations: best mean scores, \textbf{no significant gain.}
+    \item Ensembles stay \textbf{overconfident}; diversity alone won't calibrate.
+    \item Rankings flip with the seed: \textbf{evaluate over repeated runs.}
+  \end{itemize}}
+\end{darkcard}
+\end{minipage}
+
+\vfill
+% ------------------------------- FOOTER -------------------------------
+{\fsTiny\color{muted}Builds on Saleem et al., \textit{SPE Europe Subsurface Conference} 2026
+\textperiodcentered{} RePaint: Lugmayr et al., CVPR 2022 \textperiodcentered{} Compute: NVIDIA A100 80 GB,
+$\approx$25--38 min per training run\hfill
+$^{1}$University of Bergen \textperiodcentered{} $^{2}$NORCE \textperiodcentered{} $^{3}$Heriot-Watt University}
+
+\end{document}
